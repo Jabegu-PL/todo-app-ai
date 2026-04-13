@@ -1,0 +1,63 @@
+<form action="/add" method="POST">
+  <input 
+    type="text" 
+    name="title" 
+    id="title" 
+    placeholder="Enter task title..." 
+    required 
+  />
+  
+  <button type="button" onclick="generateDesc()">
+    ✨ AI Generate Description
+  </button>
+  
+  <textarea 
+    name="description" 
+    id="description" 
+    rows="3"
+    placeholder="Description will appear here..."
+  ></textarea>
+  
+  <button type="submit">Add Task</button>
+</form>
+
+<!-- Todo list ma description pani dekhaunu bhaye -->
+{% for task in pending %}
+<div>
+  <p>{{ task.title }}</p>
+  {% if task.description %}
+    <small>{{ task.description }}</small>
+  {% endif %}
+  <a href="/complete/{{ task.id }}">Complete</a>
+  <a href="/delete/{{ task.id }}">Delete</a>
+</div>
+{% endfor %}
+
+<script>
+async function generateDesc() {
+  const title = document.getElementById("title").value;
+  if (!title) {
+    alert("Pehila title lekh!");
+    return;
+  }
+
+  const btn = document.querySelector("button[onclick='generateDesc()']");
+  btn.textContent = "Generating...";
+  btn.disabled = true;
+
+  try {
+    const res = await fetch("/generate-description", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title })
+    });
+    const data = await res.json();
+    document.getElementById("description").value = data.description;
+  } catch (err) {
+    alert("Error aayo! API key check gar.");
+  }
+
+  btn.textContent = "✨ AI Generate Description";
+  btn.disabled = false;
+}
+</script>
